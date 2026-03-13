@@ -3,6 +3,8 @@ import requests
 import time
 import pandas as pd
 import plotly.express as px
+from plotly.subplots import make_subplots
+import plotly.graph_objects as go
 
 # 설정
 BASE_URL = "http://localhost:8000"
@@ -29,7 +31,7 @@ with col1:
     status_placeholder = st.empty()
 
 with col2:
-    st.subheader("데이터 이력 (Anomaly Detection History)")
+    st.subheader("데이터 및 이상 탐지 분석 (Charts)")
     chart_placeholder = st.empty()
 
 # 데이터 수집 루프
@@ -49,7 +51,6 @@ while True:
                 # 이력 저장
                 timestamp = time.strftime("%H:%M:%S")
                 if not st.session_state.history or st.session_state.history[-1].get("timestamp") != timestamp:
-                    # 진단 결과 포함하여 저장
                     history_entry = payload.copy()
                     history_entry["timestamp"] = timestamp
                     history_entry["is_anomaly"] = diagnostics.get("is_anomaly", False)
@@ -85,15 +86,34 @@ while True:
                         c1.metric("설정 온도", f"{payload['set_temp']}℃")
                         c2.metric("현재 온도", f"{payload['current_temp']}℃")
 
-                # 4. 차트 업데이트 (이상 징후 하이라이트)
+                # 4. 차트 업데이트 (가전 데이터 + 이상 징후 지수)
                 with chart_placeholder:
-                    # 이상 점수 변화 차트
-                    fig = px.line(df, x="timestamp", y="anomaly_score", title="AI 이상 탐지 점수 추이")
-                    # 이상 징후 발생 시점에 빨간 점 표시
+                    # 2개의 서브플롯 생성 (상: 가전 데이터, 하: 이상 탐지 점수)
+                    fig = make_subplots(rows=2, cols=1, shared_xaxes=True, 
+                                        vertical_spacing=0.1,
+                                        subplot_titles=(f"{device_name} 데이터 변화", "AI 이상 탐지 점수 추이"))
+
+                    # 상단 차트: 가전 데이터
+                    if device_name == "냉장고":
+                        fig.add_trace(go.Scatter(x=df["timestamp"], y=df["fridge_temp"], name="냉장실 온도"), row=1, col=1)
+                        fig.add_trace(go.Scatter(x=df["timestamp"], y=df["freezer_temp"], name="냉동실 온도"), row=1, col=1)
+                    elif device_name == "세탁기":
+                        fig.add_trace(go.Bar(x=df["timestamp"], y=df["spin_speed"], name="RPM"), row=1, col=1)
+                    elif device_name == "에어컨":
+                        fig.add_trace(go.Scatter(x=df["timestamp"], y=df["current_temp"], name="현재 온도"), row=1, col=1)
+
+                    # 하단 차트: 이상 탐지 점수
+                    fig.add_trace(go.Scatter(x=df["timestamp"], y=df["anomaly_score"], name="이상 점수", 
+                                             line=dict(color='orange')), row=2, col=1)
+                    
+                    # 이상 발생 시점에 빨간 점 표시 (하단 차트)
                     anomalies = df[df["is_anomaly"] == True]
                     if not anomalies.empty:
-                        fig.add_scatter(x=anomalies["timestamp"], y=anomalies["anomaly_score"], mode='markers', name='이상 발생', marker=dict(color='red', size=10))
+                        fig.add_trace(go.Scatter(x=anomalies["timestamp"], y=anomalies["anomaly_score"], 
+                                                 mode='markers', name='이상 발생', 
+                                                 marker=dict(color='red', size=10)), row=2, col=1)
                     
+                    fig.update_layout(height=600, showlegend=True, margin=dict(t=50, b=50))
                     st.plotly_chart(fig, use_container_width=True)
 
         else:
