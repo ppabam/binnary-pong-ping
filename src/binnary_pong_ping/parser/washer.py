@@ -13,8 +13,14 @@ class WasherData:
     is_door_locked: bool
 
 class WasherParser(BaseParser):
-    PAYLOAD_FORMAT = "<BBBHB"  # Little Endian, uint8, uint8, uint8, uint16, uint8
-    PAYLOAD_SIZE = struct.calcsize(PAYLOAD_FORMAT)
+    # 최적화: struct 객체를 미리 컴파일하여 반복 파싱 속도 향상
+    PAYLOAD_STRUCT = struct.Struct("<BBBHB")
+    PAYLOAD_SIZE = PAYLOAD_STRUCT.size
+
+    # 비트 마스크 상수 정의
+    MASK_POWER = (1 << 0)
+    MASK_RUNNING = (1 << 1)
+    MASK_DOOR_LOCKED = (1 << 2)
 
     @classmethod
     def parse(cls, data: bytes) -> WasherData:
@@ -29,21 +35,14 @@ class WasherParser(BaseParser):
         if len(payload) < cls.PAYLOAD_SIZE:
              raise ValueError(f"세탁기 페이로드 길이가 너무 짧습니다 (필요: {cls.PAYLOAD_SIZE})")
 
-        course_id, water_level, water_temp, spin_speed, status_bit = struct.unpack(
-            cls.PAYLOAD_FORMAT, payload[:cls.PAYLOAD_SIZE]
-        )
-
-        # 비트 연산으로 상태값 추출
-        is_power_on = bool(status_bit & (1 << 0))
-        is_running = bool(status_bit & (1 << 1))
-        is_door_locked = bool(status_bit & (1 << 2))
+        course_id, water_level, water_temp, spin_speed, status_bit = cls.PAYLOAD_STRUCT.unpack(payload[:cls.PAYLOAD_SIZE])
 
         return WasherData(
             course_id=course_id,
             water_level=water_level,
             water_temp=water_temp,
             spin_speed=spin_speed,
-            is_power_on=is_power_on,
-            is_running=is_running,
-            is_door_locked=is_door_locked
+            is_power_on=bool(status_bit & cls.MASK_POWER),
+            is_running=bool(status_bit & cls.MASK_RUNNING),
+            is_door_locked=bool(status_bit & cls.MASK_DOOR_LOCKED)
         )
