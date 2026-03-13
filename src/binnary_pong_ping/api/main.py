@@ -4,28 +4,32 @@ from binnary_pong_ping.parser.refrigerator import RefrigeratorParser
 from binnary_pong_ping.parser.washer import WasherParser
 from binnary_pong_ping.parser.air_conditioner import AirConditionerParser
 from binnary_pong_ping.diagnostics.engine import DiagnosticsEngine
+from binnary_pong_ping.storage.manager import MedallionStorageManager
 from typing import Dict, Any, List
 
-app = FastAPI(title="Binnary Pong AI HUB API (with ML Diagnostics)")
+app = FastAPI(title="Binnary Pong AI HUB API (with Medallion Architecture)")
 
-# 최신 데이터 및 이력 저장소 (최근 100개 데이터 유지)
-HISTORY_LIMIT = 100
-device_histories: Dict[int, List[Dict[str, Any]]] = {0x01: [], 0x02: [], 0x03: []}
+# 저장소 매니저 초기화
+storage_mgr = MedallionStorageManager()
+
+# 실시간 최신 데이터 저장소 (메모리)
 latest_device_data: Dict[int, Dict[str, Any]] = {0x01: {}, 0x02: {}, 0x03: {}}
+device_histories: Dict[int, List[Dict[str, Any]]] = {0x01: [], 0x02: [], 0x03: []}
 
-# 진단 엔진 인스턴스
+# 진단 엔진
 diag_engine = DiagnosticsEngine(min_samples=20)
 
 @app.post("/parse-device-data")
 async def parse_device_data(request: Request):
     """
-    AI HUB(에뮬레이터)로부터 바이너리 데이터를 수신하여 파싱하고 이상 상태를 진단합니다.
+    AI HUB로부터 데이터를 수신하여 파싱, 진단 및 메달리온 레이어별 저장을 수행합니다.
     """
     raw_data = await request.body()
     if not raw_data:
         raise HTTPException(status_code=400, detail="바이너리 데이터가 없습니다.")
 
     try:
+        # 1. 헤더 분석 및 파싱
         header, _ = BaseParser.parse_header(raw_data)
         
         if header.device_type == 0x01:
@@ -37,14 +41,16 @@ async def parse_device_data(request: Request):
         else:
             raise HTTPException(status_code=400, detail=f"알 수 없는 장치 타입: {hex(header.device_type)}")
 
-        # 1. 딕셔너리 형태로 변환
         current_payload = result.__dict__ if hasattr(result, "__dict__") else result
 
-        # 2. 지능형 진단 수행 (ML)
+        # 2. 지능형 진단 (ML)
         history = device_histories[header.device_type]
         diagnostics = diag_engine.diagnose(current_payload, history, header.device_type)
 
-        # 3. 데이터 및 이력 저장
+        # 3. 메달리온 파이프라인 실행 (Bronze -> Silver -> Gold)
+        storage_mgr.process_pipeline(raw_data, current_payload, header.device_type, diagnostics)
+
+        # 4. 실시간 상태 업데이트 (메모리)
         parsed_result = {
             "header": {
                 "magic": header.magic.decode(),
@@ -55,11 +61,8 @@ async def parse_device_data(request: Request):
             "diagnostics": diagnostics
         }
         
-        # 이력 업데이트 (학습용)
         history.append(current_payload)
-        if len(history) > HISTORY_LIMIT:
-            history.pop(0)
-            
+        if len(history) > 100: history.pop(0)
         latest_device_data[header.device_type] = parsed_result
         
         return parsed_result
@@ -69,13 +72,7 @@ async def parse_device_data(request: Request):
 
 @app.get("/latest-data/{device_type}")
 async def get_latest_data(device_type: int):
-    """
-    특정 장치의 최신 파싱 및 진단 데이터를 조회합니다.
-    """
-    data = latest_device_data.get(device_type)
-    if not data or not data.get("payload"):
-        return {"status": "no_data", "message": "아직 수신된 데이터가 없습니다."}
-    return data
+    return latest_device_data.get(device_type, {"status": "no_data"})
 
 @app.get("/health")
 def health_check():
