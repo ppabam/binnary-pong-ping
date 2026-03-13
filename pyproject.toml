@@ -1,6 +1,6 @@
 [project]
 name = "binnary-pong-ping"
-version = "0.1.0"
+version = "1.1.0"
 description = "Add your description here"
 readme = "README.md"
 authors = [
@@ -10,8 +10,11 @@ requires-python = ">=3.13"
 dependencies = [
     "fastapi[standard]>=0.135.1",
     "numpy>=2.4.3",
+    "pandas>=2.3.3",
     "plotly>=6.6.0",
+    "pyarrow>=23.0.1",
     "scikit-learn>=1.8.0",
+    "sqlalchemy>=2.0.48",
     "streamlit>=1.55.0",
 ]
 
