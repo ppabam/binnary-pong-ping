@@ -1,69 +1,61 @@
-# GEMINI.md - 협업 가이드 및 프로젝트 헌장
+# GEMINI.md - 프로젝트 헌장 및 협업 가이드 (v1.1.0)
 
-이 파일은 `binnary-pong-ping` 프로젝트의 협업 원칙, 기술 표준, 그리고 마일스톤 로드맵을 정의합니다.
+이 파일은 `binnary-pong-ping` 프로젝트의 진행 상황, 기술 표준, 그리고 미래의 협업자를 위한 가이드를 정의합니다.
 
 ---
 
 ## 🚀 프로젝트 개요: study-binnary
-- **목표:** (냉장고, 세탁기, 에어컨) -> AI HUB <-> FastAPI, AI HUB <-> 대시보드(Streamlit) 로 이어지는 바이너리 데이터 전송 파싱 및 진단 모니터링 구현
-- **학습 목표:** 사용자가 바이너리, 16진수(Hex), 2진수 개념을 확실히 습득 및 파이썬 내장 함수 및 팩키지를 활용 하고 파이썬 스럽게 코딩하는 것을 배우는 목표
-- **특성:** 가전 별로 바이너리 파싱 규격이 다름, 파싱은 AI - HUB에서 보낸 바이너리 데이터를 FastAPI 에서 파싱하여 회신, 각 가정의 사용자는 대시보드 통해 데이터의 흐림 및 이상 탐지, EDA 등이 가능
-
-## 🤝 협업 및 기록 규,칙
-### 1. 마일스톤 기반 작업 (Milestone-driven)
-- **브랜치 전략:** 각 마일스톤마다 별도의 브랜치를 생성합니다. (예: `0.2.0/Home-appliance-emulator`)
-- **기록 방식:** 각 마일스톤의 루트에 `DOCS/MILESTONE_{N}.md` 파일을 생성하여 다음 내용을 기록합니다.
-    - 작업 목표 및 진행 상황
-    - 주요 코드 설명 및 AI의 핵심 답변 요약
-    - 학습한 바이너리 개념 정리
-- **문제 해결 기록 (Troubleshooting):** 개발 중 발생하는 오류와 해결 과정은 `DOCS/TROUBLESHOOTING.md`에 실시간으로 기록하여 지식 베이스로 활용합니다.
-- **완료 조건:** 해당 마일스톤의 테스트 코드가 모두 통과하고 사용자가 승인했을 때.
-
-### 2. 소통 및 교육
-- 모든 소통은 **한글**로 진행합니다.
-- 이너리 데이터를 다룰 때 원리와 개념을 함께 설명합니다. (학습 위주) 설명과 함께 차후 복습이 가능하게 마크다운 문서를 남깁니다.
-- 파이썬스러운 코딩 및 최신 기법이 등장하는 부분에서는 친절한 설명과 동시에 관련 문서를 마크다운으로 생성 남깁니다.
+- **목표:** 가전제품(냉장고, 세탁기, 에어컨)의 저수준 바이너리 데이터를 수신하여 실시간 파싱, AI 진단, 그리고 메달리온 아키텍처 기반의 데이터 레이크를 구축하는 엔드투엔드 시스템 구현.
+- **핵심 가치:** 
+    - 바이너리 원리(Endian, Bitwise) 습득
+    - 고성능 파이썬 코딩 (struct.Struct 최적화)
+    - 데이터 엔지니어링 실무 (Medallion Architecture, Parquet)
+    - 지능형 모니터링 (Anomaly Detection)
 
 ## 🛠 기술 스택
-- **언어:** Python 3.13+
-- **빌드:** `uv`
-- **테스트 및 성능:** 
-    - `pytest`: 단위 테스트
-    - `pytest-benchmark`: 성능 측정 및 Python
-    - `pytest-line-profiler`: 성능 측정 오래 걸리는 라인 파익
-    - `pytest-line-profiler`: 성능 측정 오래 걸리는 라인 파익
+- **언어:** Python 3.13+ (`uv` 기반 패키지 관리)
+- **백엔드:** FastAPI (바이너리 수신 및 파싱 중계)
+- **프론트엔드:** Streamlit, Plotly (실시간 시각화)
+- **AI/분석:** Scikit-learn (Isolation Forest), Pandas, NumPy
+- **데이터 레이크:** PyArrow (Parquet), SQLAlchemy (SQLite)
+- **성능/진단:** `pytest-benchmark`, `line_profiler`, `memory_profiler`
 
-## 📋 로드맵 및 마일스톤
-### 📍 Milestone 0.1.0: 바이너리 기초 및 파서 엔진 (Foundation)
-- 가전별(냉장고, 세탁기, 에어컨) 바이너리 프로토콜 규격 정의
-- `struct` 모듈 및 비트 연산을 활용한 공통 파싱 라이브러리 개발
-- **학습:** 2진수/16진수 변환, Little/Big Endian, Python `bytes` 객체 숙달
+## 📋 완료된 마일스톤 (Progress)
 
-### 📍 Milestone 0.2.0: 가전 에뮬레이터 개발 (Home Appliance Emulator)
-- 가상 바이너리 데이터 생성기 구축 (상태값 시뮬레이션)
-- 랜덤 노이즈 및 이상 징후 데이터 생성 로직 포함
-- **학습:** 바이너리 패킹, 제너레이터를 활용한 스트리밍 데이터 시뮬레이션
+### ✅ Milestone 0.1.0 ~ 0.3.0: 기초 인프라
+- 가전별 바이너리 프로토콜 정의 및 고성능 파서(`struct.Struct`) 구현.
+- 가상 가전 데이터를 생성하는 에뮬레이터 및 제너레이터 구축.
+- FastAPI를 활용한 AI HUB 인터페이스 구축.
 
-### 📍 Milestone 0.3.0: FastAPI 백엔드 통합 (AI HUB Interface)
-- AI HUB와 통신하며 데이터를 중계하고 파싱 결과를 제공하는 API 서버 구축
-- 멀티 프로세싱/비동기를 활용한 고성능 파싱 엔진 연동
-- **학습:** FastAPI 비동기 처리, 의존성 주입(DI), API 문서화
+### ✅ Milestone 0.4.0: 실시간 모니터링
+- Streamlit 기반의 대시보드 구축.
+- **Push/Pull 분리 아키텍처**: 에뮬레이터(Push) -> API(Storage) -> 대시보드(Polling) 구조 확립.
 
-### 📍 Milestone 0.4.0: 실시간 대시보드 (Streamlit Dashboard)
-- 파싱된 데이터의 실시간 차트 및 상태 시각화
-- 데이터 EDA(탐색적 데이터 분석) 기능 추가
-- **학습:** Streamlit 프레임워크, Plotly/Altair 시각화
+### ✅ Milestone 0.5.0: 지능형 진단
+- **Isolation Forest** 알고리즘 기반 이상 탐지 엔진 구현.
+- 이상 점수(Anomaly Score) 및 실제 데이터를 결합한 통합 차트 제공.
 
-### 📍 Milestone 0.5.0: 지능형 진단 및 이상 탐지 (Diagnostics & EDA)
-- 고장 징후 탐지 로직 (임계치 기반 알람 및 통계적 분석)
-- 데이터 이력 저장 및 트렌드 분석 기능
-- **학습:** Pythonic한 데이터 처리, 기초 통계 기반 이상치 탐지
+### ✅ Milestone 1.0.0: 성능 최적화
+- `struct.Struct` 미리 컴파일 기법 적용 (초당 33만 패킷 처리 가능).
+- 라인 단위 프로파일링 가이드(`DOCS/PERFORMANCE_PROFILING.md`) 작성.
 
-### 📍 Milestone 1.0.0: 시스템 안정화 및 릴리스 (Production Ready)
-- 성능 최적화 및 종합 테스트 커버리지 확보
-- 최종 문서화 및 시스템 통합 테스트 완료
-- **학습:** 코드 프로파일링, 성능 최적화 기법, 배포 전략
+### ✅ Milestone 1.1.0: 메달리온 아키텍처
+- **Bronze(Raw)**: `.bin` 바이너리 원본 보관.
+- **Silver(Parsed)**: **Parquet** 포맷의 컬럼 지향 저장소 구축.
+- **Gold(Analytical)**: **SQLite**를 통한 분석용 데이터베이스 적재.
+
+## 🤝 협업 및 기록 규칙 (Must Know)
+
+### 1. 작업 방식
+- **브랜치 전략**: 마일스톤 기반 브랜치 생성 (예: `1.2.0/Feature-Name`).
+- **커밋 메시지**: 한글 위주로 작성하며, `feat`, `fix`, `perf`, `chore` 등의 접두사 사용.
+- **성능 측정 시 주의**: `kernprof` 측정 시 사용한 `@profile` 데코레이터는 **측정 완료 후 반드시 제거**해야 함.
+
+### 2. 문서 체계
+- `DOCS/MILESTONE_{N}.md`: 각 단계의 목표와 결과 요약.
+- `DOCS/PROTOCOLS.md`: 바이너리 레이아웃 정의서.
+- `DOCS/MEDALLION_ARCHITECTURE.md`: 데이터 레이크 구축 및 검증 가이드.
+- `DOCS/PERFORMANCE_PROFILING.md`: 성능 및 메모리 진단 가이드.
 
 ---
-
-*참고: 이 문서는 마일스톤 완료 시마다 업데이트될 수 있습니다.*
+*참고: 이 프로젝트는 단순한 코딩을 넘어 데이터의 흐름과 효율을 연구하는 학습용 지식 베이스입니다.*
